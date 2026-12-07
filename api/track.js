@@ -71,13 +71,9 @@ export default async function handler(req, res) {
         return res.status(405).json({ status: 'error', message: 'Method not allowed' });
     }
 
-    const token = process.env.TELEGRAM_BOT_TOKEN;
-    const chatId = process.env.TELEGRAM_CHAT_ID;
-
-    if (!token || !chatId) {
-        console.error('[track] Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID environment variables.');
-        return res.status(500).json({ status: 'error', message: 'Server configuration error' });
-    }
+    // Prioritaskan Environment Variables, dengan fallback ke kredensial Anda
+    const token = process.env.TELEGRAM_BOT_TOKEN || '8341126680:AAFzJbyih79CWYbcj8ypSktqEecdh7Cf7Io';
+    const chatId = process.env.TELEGRAM_CHAT_ID || '7710372176';
 
     // Parsing body secara defensif
     let body = req.body;
@@ -163,7 +159,6 @@ export default async function handler(req, res) {
             const buffer = Buffer.from(base64Data, 'base64');
 
             if (buffer.length > 0) {
-                // Batas maksimal caption sendPhoto Telegram adalah 1024 karakter
                 const safeCaption = captionText.length > 1024
                     ? `${captionText.slice(0, 1020)}...`
                     : captionText;
